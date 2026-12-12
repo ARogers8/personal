@@ -26,7 +26,7 @@ window.SITE = {
 
   about: {
     paragraphs: [
-      "I'm an Information Technology student at James Madison University. I build complete products end to end: a fitness tracker with an AI food logger, a 3D virtual try-on app, an encrypted messaging tool and a daily movie game.",
+      "I'm an Information Technology student at James Madison University. I build complete products end to end: a fitness tracker with an AI food logger, a 3D virtual try-on app, an encrypted messaging tool, a daily movie game and a Chrome extension that reads text aloud.",
       "I'm looking for an internship or entry-level role in software development, networking or IT. I learn fast, document what I build, and like shipping things people actually use.",
     ],
     facts: [
@@ -247,6 +247,70 @@ window.SITE = {
         },
       ],
     },
+    {
+      name: "VoiceReader",
+      kind: "Chrome extension",
+      date: "Oct 2026", // when you built it
+      color: "var(--p1)",
+      summary:
+        "Highlight text on any web page, right-click, and have it read aloud. Use Chrome's free built-in voices, or plug in an ElevenLabs or OpenAI key for natural, audiobook-style narration. You pick the voice, speed, pitch and volume, and reading starts within seconds even on long articles.",
+      tags: ["JavaScript", "Chrome Extensions (MV3)", "Web Speech / chrome.tts", "ElevenLabs API", "OpenAI API"],
+      links: {
+        live: "",
+        code: "https://github.com/ARogers8/VoiceReader",
+        note: "VoiceReader is a browser extension, so there's no web page to visit. Open \"How to set it up\" below to install it in Chrome or Edge.",
+      },
+      sections: [
+        {
+          title: "How it works",
+          ordered: true,
+          items: [
+            "Highlight any text on a page.",
+            "Right-click and choose Read aloud with VoiceReader, or press `Alt+Shift+R`.",
+            "VoiceReader grabs the live selection from the page (keeping paragraph breaks) and starts reading it with the voice you picked.",
+            "Choose Stop VoiceReader from the right-click menu, or press `Alt+Shift+S`, to cut it off at any time.",
+          ],
+        },
+        {
+          title: "How to set it up",
+          ordered: true,
+          items: [
+            "Download the code: `git clone https://github.com/ARogers8/VoiceReader` (or Code, Download ZIP, and unzip it).",
+            "Open `chrome://extensions` in Chrome and turn on Developer mode (top right).",
+            "Click Load unpacked and pick the inner VoiceReader folder.",
+            "Pin the VoiceReader icon from the puzzle-piece menu, then click it to open settings.",
+            "Optional: switch Voice type to ElevenLabs or OpenAI and paste your API key for natural voices.",
+          ],
+        },
+        {
+          title: "Technical description",
+          items: [
+            "Built on Chrome's Manifest V3 in plain JavaScript (ES modules) with no framework or build step. It also runs in Microsoft Edge.",
+            "A background service worker owns the right-click menu, keyboard shortcuts and playback. It reads the selection with chrome.scripting so line breaks aren't lost.",
+            "Built-in voices use chrome.tts. Long text is split into sentence-sized chunks (about 200 characters) and queued, because some voices stop after about 15 seconds of continuous speech.",
+            "Natural voices call the ElevenLabs or OpenAI text-to-speech API. Service workers can't play sound, so a hidden offscreen page plays the returned MP3 audio.",
+            "To start fast, the first chunk is only a sentence or two and each later chunk can double in size up to about a paragraph. Two chunks are always generating ahead of the one playing, so there are no gaps.",
+            "Neighbouring text is sent with each ElevenLabs request so intonation carries across chunks. Errors like a bad key or no credits show in the settings panel and as a red \"!\" on the toolbar icon.",
+          ],
+        },
+        {
+          title: "Data storage",
+          items: [
+            "No server or database. Voice, speed, pitch and volume are saved with chrome.storage.sync, so they follow you to other computers signed in to Chrome.",
+            "API keys are kept only on your computer in chrome.storage.local and are sent only to the service you picked.",
+          ],
+        },
+        {
+          title: "Tools & APIs",
+          items: [
+            "Chrome extension APIs: contextMenus, commands, tts, scripting, storage, offscreen",
+            "ElevenLabs text-to-speech API (eleven_multilingual_v2)",
+            "OpenAI text-to-speech API (gpt-4o-mini-tts)",
+            "HTML, CSS and JavaScript for the settings popup",
+          ],
+        },
+      ],
+    },
   ],
 
   // Course labs are summarized here, not linked, so the reports can't be copied by
@@ -395,6 +459,36 @@ window.SITE = {
           items: [
             "WPA/WPA2 Personal can be cracked offline from one captured handshake if the passphrase is weak, which is the problem WPA3 fixes.",
             "Port forwarding is how a service behind NAT is made reachable from outside, so it should only expose what is needed.",
+          ],
+        },
+      ],
+    },
+    {
+      name: "Cyber Security: Evil Twin & DoS",
+      number: "Lab 6",
+      course: "IT 333 · Advanced Networking for IT",
+      date: "Dec 2026",
+      summary:
+        "Ran two attacks in an isolated lab and then studied how to catch and stop them: an evil twin Wi-Fi access point that lured a phone off the real network, and a Slowloris denial of service attack that locked users out of a web server until a firewall rule limited it.",
+      tools: ["Airgeddon", "Raspberry Pi", "Wireshark", "Ettercap", "Slowloris", "Apache2", "iptables", "conntrack"],
+      report: "60-page team report with screenshots and packet captures",
+      sections: [
+        {
+          title: "What I did",
+          items: [
+            "Set up a fake access point with Airgeddon that copied a real network's name and used deauthentication packets to push a phone onto it.",
+            "Compared the phone's DHCP exchange with the real and fake APs, and captured its DNS and Telnet traffic with an external 802.11 sniffer and on the attacker VM.",
+            "Used Ettercap and Wireshark to show a Telnet password crossing the fake AP in clear text.",
+            "Ran a captive portal attack that asked the victim for the Wi-Fi passphrase and checked each guess against a captured handshake.",
+            "Installed Apache2 on a target VM, launched a Slowloris attack from a pen-testing VM and showed a normal user's browser timing out.",
+            "Added an iptables per-IP connection limit on the target and used conntrack counts to compare the attack with and without the rule.",
+          ],
+        },
+        {
+          title: "Key takeaways",
+          items: [
+            "Wi-Fi clients can't verify an access point's identity, so a matching network name and a stronger signal are enough to pull a device onto an evil twin.",
+            "A handful of slow, never-finished HTTP requests can exhaust a server's connections, and a simple per-IP connection limit blunts that attack without a full intrusion detection system.",
           ],
         },
       ],
